@@ -44,14 +44,16 @@ if [ ! -f "$APPS_FILE" ]; then
     exit 1
 fi
 
-# Read apps from file into array
-mapfile -t apps < "$APPS_FILE" 2>/dev/null || {
-    echo "❌ Error: Failed to read apps from $APPS_FILE"
-    exit 1
-}
+# Read apps from file into array (compatible with macOS Bash 3.2)
+apps=()
 
-# Remove empty lines from the array
-apps=("${apps[@]}")
+while IFS= read -r app || [ -n "$app" ]; do
+    # Ignore empty lines and comments
+    [ -z "$app" ] && continue
+    [[ "$app" == \#* ]] && continue
+
+    apps+=("$app")
+done < "$APPS_FILE"
 
 # Check if the apps array has any elements
 if [ ${#apps[@]} -eq 0 ]; then
